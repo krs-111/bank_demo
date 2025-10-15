@@ -1,0 +1,111 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<a class="btn btn-link" href="{{ url_for('bank.index') }}">&larr; Back to dashboard</a>
+<div class="row g-4">
+  <div class="col-lg-4">
+    <div class="card shadow-sm">
+      <div class="card-header bg-success text-white">Account Summary</div>
+      <div class="card-body">
+        <h5 class="card-title">{{ user.username }}</h5>
+        <p class="card-text mb-1"><strong>Balance:</strong> {{ account.balance }} points</p>
+        <p class="card-text"><small class="text-muted">Member since {{ user.created_at.strftime('%Y-%m-%d %H:%M') }}</small></p>
+      </div>
+    </div>
+    <div class="card shadow-sm mt-4">
+      <div class="card-header bg-secondary text-white">Add Points (Simulated Purchase)</div>
+      <div class="card-body">
+        <form method="post" action="{{ url_for('bank.create_purchase') }}">
+          <input type="hidden" name="user_id" value="{{ user.id }}">
+          <div class="mb-3">
+            <label class="form-label" for="purchase-amount">Amount</label>
+            <input class="form-control" id="purchase-amount" name="amount" type="number" min="1" step="1" required>
+          </div>
+          <div class="mb-3">
+            <label class="form-label" for="purchase-description">Description</label>
+            <input class="form-control" id="purchase-description" name="description" placeholder="e.g. Starter points package">
+          </div>
+          <button class="btn btn-success" type="submit">Add Points</button>
+        </form>
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-8">
+    <div class="card shadow-sm mb-4">
+      <div class="card-header bg-primary text-white">Transfer Points</div>
+      <div class="card-body">
+        <form class="row g-3 align-items-end" method="post" action="{{ url_for('bank.create_transfer') }}">
+          <input type="hidden" name="sender_id" value="{{ user.id }}">
+          <div class="col-md-4">
+            <label class="form-label" for="recipient">Recipient</label>
+            <select class="form-select" id="recipient" name="recipient_id" required>
+              <option value="" disabled selected>Select recipient</option>
+              {% for other in other_users %}
+                <option value="{{ other.id }}">{{ other.username }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="col-md-3">
+            <label class="form-label" for="transfer-amount">Amount</label>
+            <input class="form-control" id="transfer-amount" name="amount" type="number" min="1" step="1" required>
+          </div>
+          <div class="col-md-3">
+            <label class="form-label" for="transfer-note">Note</label>
+            <input class="form-control" id="transfer-note" name="note" placeholder="Optional memo">
+          </div>
+          <div class="col-md-2 d-grid">
+            <button class="btn btn-primary" type="submit">Send</button>
+          </div>
+        </form>
+      </div>
+    </div>
+    <div class="card shadow-sm">
+      <div class="card-header bg-light"><strong>Activity</strong></div>
+      <div class="card-body">
+        <h6>Purchases</h6>
+        {% if purchases %}
+          <ul class="list-group mb-4">
+            {% for purchase in purchases %}
+              <li class="list-group-item d-flex justify-content-between align-items-center">
+                <span>
+                  <strong>{{ purchase.amount }} points</strong>
+                  <br>
+                  <small class="text-muted">{{ purchase.description }}</small>
+                </span>
+                <small class="text-muted">{{ purchase.created_at.strftime('%Y-%m-%d %H:%M') }}</small>
+              </li>
+            {% endfor %}
+          </ul>
+        {% else %}
+          <p class="text-muted">No purchases recorded yet.</p>
+        {% endif %}
+
+        <h6>Transfers</h6>
+        {% if transfers %}
+          <ul class="list-group">
+            {% for transfer in transfers %}
+              <li class="list-group-item">
+                <div class="d-flex justify-content-between">
+                  <div>
+                    {% if transfer.sender_account_id == account.id %}
+                      Sent <strong>{{ transfer.amount }}</strong> points to {{ transfer.recipient_account.user.username }}
+                    {% else %}
+                      Received <strong>{{ transfer.amount }}</strong> points from {{ transfer.sender_account.user.username }}
+                    {% endif %}
+                    {% if transfer.note %}
+                      <br><small class="text-muted">Note: {{ transfer.note }}</small>
+                    {% endif %}
+                  </div>
+                  <small class="text-muted">{{ transfer.created_at.strftime('%Y-%m-%d %H:%M') }}</small>
+                </div>
+              </li>
+            {% endfor %}
+          </ul>
+        {% else %}
+          <p class="text-muted mb-0">No transfers yet.</p>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
